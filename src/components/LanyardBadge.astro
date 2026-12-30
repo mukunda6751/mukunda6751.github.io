@@ -347,7 +347,7 @@ const barcodeBars = [
 
           <!-- Real Photo Viewport -->
           <div class="relative mx-3.5 mt-3.5 overflow-hidden border border-border bg-bg">
-            <div class="arch-grid-fine relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden">
+            <div class="arch-grid-fine relative flex aspect-[5/4] w-full items-center justify-center overflow-hidden">
               <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
                 <span class="font-mono text-[10px] font-semibold tracking-[0.16em] text-accent uppercase">
                   ID_SCAN // STANDBY
@@ -364,7 +364,8 @@ const barcodeBars = [
                   loading="lazy"
                   decoding="async"
                   draggable="false"
-                  class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top contrast-105 select-none"
+                  class="pointer-events-none absolute inset-0 h-full w-full object-cover contrast-105 select-none"
+                  style="object-position: 50% 49%;"
                   onerror="this.remove()"
                 />
               )}

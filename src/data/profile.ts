@@ -10,9 +10,10 @@ export const PROFILE = {
   bio: "MCA candidate ('27) at ASM's IBMR, Pune (BCA 8.60 CGPA). Ex-UrbanLLM Research Intern and published author at INCON 2027. Focused on AWS architecture, Docker, Linux administration, and full-stack engineering.",
   links: {
     github: "https://github.com/mukunda6751",
-    linkedin: "https://www.linkedin.com/in/mukundapatil6751",
+    linkedin: "https://www.linkedin.com/in/mukundapatil",
     resume: "/assets/resume.pdf",
-    awsBuilder: "https://builder.aws.com",
+    awsBuilder: "https://builder.aws.com/community/@mukundapatil",
+    email: "patilmk6751@gmail.com",
   },
   education: [
     {

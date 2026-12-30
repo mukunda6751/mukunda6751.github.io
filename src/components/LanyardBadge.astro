@@ -4,7 +4,21 @@ import path from "node:path";
 import { PROFILE } from "../data/profile";
 
 const publicDir = path.join(process.cwd(), "public");
-const hasAvatar = existsSync(path.join(publicDir, "assets", "avatar.webp"));
+
+const avatarFile = existsSync(path.join(publicDir, "assets", "avatar.webp"))
+  ? "/assets/avatar.webp"
+  : existsSync(path.join(publicDir, "assets", "avatar.gif"))
+    ? "/assets/avatar.gif"
+    : null;
+
+const realAvatarFile = existsSync(path.join(publicDir, "assets", "avatar-real.webp"))
+  ? "/assets/avatar-real.webp"
+  : existsSync(path.join(publicDir, "assets", "avatar-real.jpg"))
+    ? "/assets/avatar-real.jpg"
+    : existsSync(path.join(publicDir, "assets", "avatar-real.png"))
+      ? "/assets/avatar-real.png"
+      : null;
+
 const hasCharacter = existsSync(path.join(publicDir, "assets", "character.png"));
 
 const initials = PROFILE.name
@@ -154,139 +168,253 @@ const barcodeBars = [
     <div class="h-2 w-4 rounded-b-[2px] border border-border-strong bg-surface"></div>
   </div>
 
-  <!-- Physical swinging Access Pass Card -->
+  <!-- Physical swinging Access Pass Card (click/tap to flip, drag to swing) -->
   <article
     data-lanyard-card
-    role="img"
-    aria-label={`${PROFILE.name}, @${PROFILE.handle}, Cloud & DevOps MCA '27 access badge`}
-    class="lanyard-card group absolute top-0 left-0 z-20 w-[248px] origin-top cursor-grab border border-border-strong bg-surface will-change-transform active:cursor-grabbing sm:w-[264px]"
+    role="button"
+    tabindex="0"
+    aria-pressed="false"
+    aria-label={`${PROFILE.name}, @${PROFILE.handle}, Cloud & DevOps MCA '27 access badge. Click or press Enter to flip.`}
+    class="lanyard-card group absolute top-0 left-0 z-20 w-[248px] origin-top cursor-grab will-change-transform focus:outline-none active:cursor-grabbing sm:w-[264px]"
   >
-    <!-- Top slot punch-hole & serial bar (mathematically centered slot) -->
-    <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3 pt-2.5 pb-2">
-      <span class="justify-self-start font-mono text-[9px] tracking-[0.1em] text-muted uppercase whitespace-nowrap">
-        ID // MK-27
-      </span>
-      <span
-        aria-hidden="true"
-        class="justify-self-center h-2 w-10 rounded-full border border-border-strong bg-bg shadow-inner"
-      ></span>
-      <span class="justify-self-end font-mono text-[9px] tracking-[0.1em] text-accent uppercase whitespace-nowrap">
-        LVL.01
-      </span>
-    </div>
+    <div class="lanyard-flip-scene">
+      <div class="lanyard-flipper">
+        <!-- FRONT FACE: Animated Avatar -->
+        <div class="lanyard-face lanyard-face--front border border-border-strong bg-surface">
+          <!-- Top slot punch-hole & serial bar -->
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3 pt-2.5 pb-2">
+            <span class="justify-self-start font-mono text-[9px] tracking-[0.1em] text-muted uppercase whitespace-nowrap">
+              ID // MK-27
+            </span>
+            <span
+              aria-hidden="true"
+              class="justify-self-center h-2 w-10 rounded-full border border-border-strong bg-bg shadow-inner"
+            ></span>
+            <span class="justify-self-end font-mono text-[9px] tracking-[0.1em] text-accent uppercase whitespace-nowrap">
+              LVL.01
+            </span>
+          </div>
 
-    <!-- Header bar -->
-    <div class="flex items-center justify-between border-b border-border bg-surface-elevated px-3.5 py-2">
-      <div class="flex items-center gap-2">
-        <span class="h-2.5 w-1 bg-accent" aria-hidden="true"></span>
-        <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-fg uppercase">
-          CLOUD &amp; DEVOPS
-        </span>
-      </div>
-      <span class="font-mono text-[9px] tracking-[0.08em] text-muted uppercase">
-        PASS · 27
-      </span>
-    </div>
+          <!-- Header bar -->
+          <div class="flex items-center justify-between border-b border-border bg-surface-elevated px-3.5 py-2">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-1 bg-accent" aria-hidden="true"></span>
+              <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-fg uppercase">
+                CLOUD &amp; DEVOPS
+              </span>
+            </div>
+            <span class="font-mono text-[9px] tracking-[0.08em] text-muted uppercase">
+              PASS &middot; 27
+            </span>
+          </div>
 
-    <!-- Portrait viewport with clean fallback -->
-    <div class="relative mx-3.5 mt-3.5 overflow-hidden border border-border bg-bg">
-      <div class="arch-grid-fine relative flex aspect-[4/3] w-full items-center justify-center">
-        <!-- Fallback monogram + grid pattern (always crisp, never broken) -->
-        <div
-          data-avatar-fallback
-          class="flex h-full w-full flex-col items-center justify-center gap-1.5"
-        >
-          <span
-            class="font-display text-5xl font-bold tracking-[-0.06em] text-fg/90 select-none sm:text-[54px]"
-          >
-            {initials}
-          </span>
-          <span class="font-mono text-[9px] tracking-[0.16em] text-muted uppercase">
-            SYS_NODE // 6751
-          </span>
+          <!-- Portrait viewport (tight character crop) -->
+          <div class="relative mx-3.5 mt-3.5 overflow-hidden border border-border bg-bg">
+            <div class="arch-grid-fine relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden">
+              <div
+                data-avatar-fallback
+                class="flex h-full w-full flex-col items-center justify-center gap-1.5"
+              >
+                <span
+                  class="font-display text-5xl font-bold tracking-[-0.06em] text-fg/90 select-none sm:text-[54px]"
+                >
+                  {initials}
+                </span>
+                <span class="font-mono text-[9px] tracking-[0.16em] text-muted uppercase">
+                  SYS_NODE // 6751
+                </span>
+              </div>
+
+              {avatarFile && (
+                <img
+                  src={avatarFile}
+                  alt={PROFILE.fullName}
+                  loading="eager"
+                  decoding="async"
+                  draggable="false"
+                  class="pointer-events-none absolute inset-0 h-full w-full scale-[1.15] object-cover object-[50%_18%] contrast-105 select-none"
+                  onerror="this.remove()"
+                />
+              )}
+
+              <!-- Corner reticle ticks -->
+              <span aria-hidden="true" class="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-accent/75"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-border-strong"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-border-strong"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-border-strong"></span>
+
+              <!-- Telemetry stamp + subtle flip cue -->
+              <div
+                class="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 border border-border bg-bg/85 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.1em] text-fg uppercase backdrop-blur-sm"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+                <span>ACTIVE</span>
+              </div>
+              <div
+                class="pointer-events-none absolute right-2 bottom-2 border border-border bg-bg/80 px-1.5 py-0.5 font-mono text-[7px] tracking-[0.1em] text-muted uppercase opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100"
+              >
+                FLIP &#x21BB;
+              </div>
+            </div>
+          </div>
+
+          <!-- Identity & Role -->
+          <div class="relative px-3.5 pt-3.5 pb-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-lg leading-tight font-bold tracking-[-0.03em] text-fg">
+                  {PROFILE.name}
+                </p>
+                <p class="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-muted">
+                  @{PROFILE.handle}
+                </p>
+              </div>
+
+              <span class="border border-border px-1.5 py-0.5 font-mono text-[8px] tracking-[0.08em] text-muted uppercase">
+                IN &middot; IST
+              </span>
+            </div>
+
+            <div class="mt-3 border-t border-border pt-2.5">
+              <p class="font-mono text-[10px] font-medium tracking-[0.08em] text-fg uppercase">
+                CLOUD &amp; DEVOPS &middot; MCA '27
+              </p>
+              <p class="mt-1 font-mono text-[9px] tracking-[0.08em] text-accent uppercase">
+                AWS // LINUX // DOCKER
+              </p>
+            </div>
+
+            {hasCharacter && (
+              <img
+                src="/assets/character.png"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+                class="pointer-events-none absolute -right-4 -bottom-2 z-30 h-20 w-auto object-contain drop-shadow-md select-none"
+                onerror="this.remove()"
+              />
+            )}
+          </div>
+
+          <!-- Minimalist vector barcode strip -->
+          <div class="border-t border-border bg-surface-elevated px-3.5 py-2.5">
+            <svg
+              viewBox="0 0 198 24"
+              class="h-5 w-full text-fg/85"
+              fill="currentColor"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              {barcodeBars.map((bar) => (
+                <rect x={bar.x} y="0" width={bar.w} height="24" />
+              ))}
+            </svg>
+            <div class="mt-1 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-muted uppercase tabular-nums">
+              <span>{PROFILE.handle.toUpperCase()}</span>
+              <span>PNQ &middot; 2027</span>
+            </div>
+          </div>
         </div>
 
-        {hasAvatar && (
-          <img
-            src="/assets/avatar.webp"
-            alt={PROFILE.fullName}
-            loading="eager"
-            decoding="async"
-            class="absolute inset-0 h-full w-full object-cover object-top grayscale contrast-110 transition-all duration-300 group-hover:grayscale-0"
-            onerror="this.remove()"
-          />
-        )}
+        <!-- BACK FACE: Real Photo + Verified ID -->
+        <div class="lanyard-face lanyard-face--back flex flex-col border border-border-strong bg-surface">
+          <!-- Matching top slot punch-hole -->
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3 pt-2.5 pb-2">
+            <span class="justify-self-start font-mono text-[9px] tracking-[0.1em] text-muted uppercase whitespace-nowrap">
+              ID // VERIFIED
+            </span>
+            <span
+              aria-hidden="true"
+              class="justify-self-center h-2 w-10 rounded-full border border-border-strong bg-bg shadow-inner"
+            ></span>
+            <span class="justify-self-end font-mono text-[9px] tracking-[0.1em] text-accent uppercase whitespace-nowrap">
+              REAL
+            </span>
+          </div>
 
-        <!-- Subtle corner reticle ticks inside portrait frame -->
-        <span aria-hidden="true" class="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-accent/75"></span>
-        <span aria-hidden="true" class="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-border-strong"></span>
-        <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-border-strong"></span>
-        <span aria-hidden="true" class="pointer-events-none absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-border-strong"></span>
+          <!-- Header bar -->
+          <div class="flex items-center justify-between border-b border-border bg-surface-elevated px-3.5 py-2">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-1 bg-accent" aria-hidden="true"></span>
+              <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-fg uppercase">
+                IDENTITY // LIVE
+              </span>
+            </div>
+            <span class="font-mono text-[9px] tracking-[0.08em] text-muted uppercase">
+              FLIP &#x21BA;
+            </span>
+          </div>
 
-        <!-- Portrait telemetry stamp -->
-        <div
-          class="absolute bottom-2 left-2 flex items-center gap-1.5 border border-border bg-bg/85 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.1em] text-fg uppercase backdrop-blur-sm"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
-          <span>ACTIVE</span>
+          <!-- Real Photo Viewport -->
+          <div class="relative mx-3.5 mt-3.5 overflow-hidden border border-border bg-bg">
+            <div class="arch-grid-fine relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden">
+              <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
+                <span class="font-mono text-[10px] font-semibold tracking-[0.16em] text-accent uppercase">
+                  ID_SCAN // STANDBY
+                </span>
+                <span class="font-mono text-[8px] tracking-[0.12em] text-muted uppercase">
+                  VERIFY VIA LINKEDIN
+                </span>
+              </div>
+
+              {realAvatarFile && (
+                <img
+                  src={realAvatarFile}
+                  alt={`${PROFILE.fullName} portrait`}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top contrast-105 select-none"
+                  onerror="this.remove()"
+                />
+              )}
+
+              <!-- Corner reticle ticks -->
+              <span aria-hidden="true" class="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-accent/75"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-border-strong"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-border-strong"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-border-strong"></span>
+
+              <div
+                class="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 border border-border bg-bg/85 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.1em] text-fg uppercase backdrop-blur-sm"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+                <span>VERIFIED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Back-side metadata -->
+          <div class="flex flex-1 flex-col justify-between px-3.5 pt-3.5 pb-3">
+            <div>
+              <p class="font-display text-base leading-tight font-bold tracking-[-0.03em] text-fg">
+                {PROFILE.fullName}
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-muted">
+                @{PROFILE.handle} &middot; PUNE, IN
+              </p>
+            </div>
+
+            <div class="mt-3 space-y-1.5 border-t border-border pt-2.5 font-mono text-[9px] tracking-[0.08em] uppercase">
+              <div class="flex items-center justify-between text-muted">
+                <span>ROLE</span>
+                <span class="text-fg">CLOUD &amp; DEVOPS</span>
+              </div>
+              <div class="flex items-center justify-between text-muted">
+                <span>TRACK</span>
+                <span class="text-accent">AWS // INCON '27</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom bar -->
+          <div class="border-t border-border bg-surface-elevated px-3.5 py-2.5">
+            <div class="flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-muted uppercase">
+              <span>CLICK TO RETURN</span>
+              <span>PNQ &middot; 2027</span>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Identity & Role -->
-    <div class="relative px-3.5 pt-3.5 pb-3">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <p class="font-display text-lg leading-tight font-bold tracking-[-0.03em] text-fg">
-            {PROFILE.name}
-          </p>
-          <p class="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-muted">
-            @{PROFILE.handle}
-          </p>
-        </div>
-
-        <span class="border border-border px-1.5 py-0.5 font-mono text-[8px] tracking-[0.08em] text-muted uppercase">
-          IN · IST
-        </span>
-      </div>
-
-      <div class="mt-3 border-t border-border pt-2.5">
-        <p class="font-mono text-[10px] font-medium tracking-[0.08em] text-fg uppercase">
-          CLOUD &amp; DEVOPS · MCA '27
-        </p>
-        <p class="mt-1 font-mono text-[9px] tracking-[0.08em] text-accent uppercase">
-          AWS // LINUX // DOCKER
-        </p>
-      </div>
-
-      <!-- Optional transparent 2D cyber-HUD character / sticker slot -->
-      {hasCharacter && (
-        <img
-          src="/assets/character.png"
-          alt=""
-          aria-hidden="true"
-          class="pointer-events-none absolute -right-4 -bottom-2 z-30 h-20 w-auto object-contain drop-shadow-md"
-          onerror="this.remove()"
-        />
-      )}
-    </div>
-
-    <!-- Minimalist vector barcode strip -->
-    <div class="border-t border-border bg-surface-elevated px-3.5 py-2.5">
-      <svg
-        viewBox="0 0 198 24"
-        class="h-5 w-full text-fg/85"
-        fill="currentColor"
-        aria-hidden="true"
-        preserveAspectRatio="none"
-      >
-        {barcodeBars.map((bar) => (
-          <rect x={bar.x} y="0" width={bar.w} height="24" />
-        ))}
-      </svg>
-      <div class="mt-1 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-muted uppercase tabular-nums">
-        <span>{PROFILE.handle.toUpperCase()}</span>
-        <span>PNQ · 2027</span>
       </div>
     </div>
   </article>
@@ -300,37 +428,82 @@ const barcodeBars = [
 
   .lanyard-card {
     touch-action: none;
+  }
+
+  .lanyard-flip-scene {
+    width: 100%;
+    perspective: 1100px;
+  }
+
+  .lanyard-flipper {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lanyard-card.is-flipped .lanyard-flipper {
+    transform: rotateY(180deg);
+  }
+
+  .lanyard-face {
+    width: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.7);
     transition: border-color 180ms ease;
   }
 
-  :global(:root[data-theme="light"]) .lanyard-card,
-  :global(:root.light) .lanyard-card {
+  .lanyard-face--front {
+    position: relative;
+    z-index: 2;
+    transform: rotateY(0deg);
+  }
+
+  .lanyard-face--back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    pointer-events: none;
+  }
+
+  .lanyard-card.is-flipped .lanyard-face--front {
+    pointer-events: none;
+  }
+
+  .lanyard-card.is-flipped .lanyard-face--back {
+    pointer-events: auto;
+  }
+
+  :global(:root[data-theme="light"]) .lanyard-face,
+  :global(:root.light) .lanyard-face {
     box-shadow: 0 20px 38px -16px rgba(10, 10, 10, 0.22);
   }
 
-  .lanyard-card:hover {
+  .lanyard-card:hover .lanyard-face,
+  .lanyard-card:focus-visible .lanyard-face {
     border-color: var(--accent);
   }
 
-  /* Reduced-motion fallback: static centered pass with gentle hover tilt */
+  /* Reduced-motion fallback */
   .lanyard-stage[data-reduced-motion="true"] .lanyard-card {
-    cursor: default;
+    cursor: pointer;
     touch-action: auto;
-    transition:
-      border-color 180ms ease,
-      rotate 220ms ease;
+    transition: rotate 220ms ease;
   }
 
   .lanyard-stage[data-reduced-motion="true"] .lanyard-card:hover {
-    border-color: var(--accent);
     rotate: 1deg;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .lanyard-card {
-      cursor: default;
+      cursor: pointer;
       touch-action: auto;
+    }
+
+    .lanyard-flipper {
+      transition-duration: 0.01ms;
     }
   }
 </style>
@@ -338,4 +511,45 @@ const barcodeBars = [
 <script>
   import { initLanyards } from "../scripts/lanyard";
   initLanyards();
+
+  document.querySelectorAll<HTMLElement>("[data-lanyard-card]").forEach((card) => {
+    if (card.dataset.flipBound === "true") return;
+    card.dataset.flipBound = "true";
+
+    let downX = 0;
+    let downY = 0;
+    let downTime = 0;
+    let active = false;
+
+    card.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      active = true;
+      downX = e.clientX;
+      downY = e.clientY;
+      downTime = performance.now();
+    });
+
+    card.addEventListener("pointerup", (e) => {
+      if (!active) return;
+      active = false;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const elapsed = performance.now() - downTime;
+      if (moved < 7 && elapsed < 350) {
+        const flipped = card.classList.toggle("is-flipped");
+        card.setAttribute("aria-pressed", String(flipped));
+      }
+    });
+
+    card.addEventListener("pointercancel", () => {
+      active = false;
+    });
+
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        const flipped = card.classList.toggle("is-flipped");
+        card.setAttribute("aria-pressed", String(flipped));
+      }
+    });
+  });
 </script>

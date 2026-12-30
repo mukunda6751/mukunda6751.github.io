@@ -1,0 +1,150 @@
+---
+import { ArrowDownRight, ArrowUpRight, Download } from "@lucide/astro";
+import { PROFILE } from "../data/profile";
+import LanyardBadge from "./LanyardBadge.astro";
+
+const stackReadout = [
+  ...PROFILE.skills.cloudDevOps.filter((s) => /AWS|Docker|Linux|GitHub/.test(s)),
+  ...PROFILE.skills.languages.slice(0, 2),
+];
+
+const quickLinks = [
+  { label: "GitHub", href: PROFILE.links.github },
+  { label: "LinkedIn", href: PROFILE.links.linkedin },
+  { label: "AWS Builder", href: PROFILE.links.awsBuilder },
+];
+---
+
+<section
+  id="systems"
+  aria-labelledby="hero-heading"
+  class="arch-grid relative scroll-mt-20 border-b border-border pt-20"
+>
+  <div
+    class="mx-auto grid max-w-[1440px] grid-cols-1 border-x border-border bg-bg/65 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-12"
+  >
+    <!-- Left Column (7 cols): Instant 3-second recruiter clarity -->
+    <div
+      class="flex flex-col justify-between gap-10 border-b border-border px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:border-r lg:border-b-0 lg:px-14 lg:py-16"
+    >
+      <!-- Top OS label & location -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="telemetry-label flex items-center gap-2 text-fg/85">
+          <span class="inline-block h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+          <span>01_SYSTEMS // CLOUD &amp; DEVOPS</span>
+        </p>
+        <p class="telemetry-label">{PROFILE.location}</p>
+      </div>
+
+      <!-- Headline, role subtitle, concise 2-line value prop, CTAs -->
+      <div class="max-w-2xl">
+        <p class="mb-3 font-mono text-xs tracking-[0.1em] text-accent uppercase">
+          {PROFILE.role} · MCA '27
+        </p>
+
+        <h1
+          id="hero-heading"
+          class="font-display text-4xl leading-[0.98] font-bold tracking-[-0.04em] text-fg sm:text-6xl lg:text-[4.5rem]"
+        >
+          {PROFILE.name}
+        </h1>
+
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          {PROFILE.tagline}
+        </p>
+
+        <!-- Primary Actions -->
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#projects"
+            class="inline-flex h-11 items-center justify-center gap-2 bg-accent px-5 font-mono text-xs font-semibold tracking-[0.06em] text-[#0A0A0A] uppercase transition-opacity hover:opacity-90"
+          >
+            <span>View Architecture</span>
+            <ArrowDownRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+
+          <a
+            href={PROFILE.links.resume}
+            download
+            class="inline-flex h-11 items-center justify-center gap-2 border border-border-strong bg-surface px-5 font-mono text-xs font-medium tracking-[0.06em] text-fg uppercase transition-colors hover:border-accent hover:text-accent"
+          >
+            <Download class="h-4 w-4" aria-hidden="true" />
+            <span>Download Resume</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom tight monospace stack readout & profile links -->
+      <div class="flex flex-col gap-4 border-t border-border pt-6">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] text-muted">
+          <span class="text-fg/75 uppercase tracking-[0.08em]">STACK:</span>
+          {stackReadout.map((item, idx) => (
+            <span class="inline-flex items-center gap-3">
+              <span class="text-fg/85">{item}</span>
+              {idx < stackReadout.length - 1 && (
+                <span class="text-border-strong" aria-hidden="true">/</span>
+              )}
+            </span>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            {quickLinks.map((link) => (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.06em] text-muted uppercase transition-colors hover:text-accent"
+              >
+                <span>{link.label}</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+
+          <span class="telemetry-label hidden sm:inline">
+            @{PROFILE.handle} · INCON '27 AUTHOR
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column (5 cols): Framed viewport cell with corner crosshairs & LanyardBadge -->
+    <div
+      data-lanyard-scope
+      class="relative flex flex-col justify-between bg-bg/50 lg:col-span-5"
+    >
+      <!-- Corner crosshair ticks -->
+      <span aria-hidden="true" class="pointer-events-none absolute top-2.5 left-2.5 z-30 h-3 w-3 border-t border-l border-accent"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute top-2.5 right-2.5 z-30 h-3 w-3 border-t border-r border-border-strong"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute bottom-12 left-2.5 z-30 h-3 w-3 border-b border-l border-border-strong"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute right-2.5 bottom-12 z-30 h-3 w-3 border-r border-b border-border-strong"></span>
+
+      <!-- Top micro metadata strip -->
+      <div class="flex items-center justify-between px-6 pt-5 pb-1 font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+        <span>
+          <span class="hidden sm:inline">UNIT_01 // ACCESS_PASS</span>
+          <span class="sm:hidden">UNIT_01</span>
+        </span>
+        <span>
+          <span class="hidden sm:inline">PHYS: 2D_SPRING</span>
+          <span class="sm:hidden">2D_SPRING</span>
+        </span>
+      </div>
+
+      <!-- Interactive swinging lanyard pass -->
+      <div class="flex flex-1 items-start justify-center">
+        <LanyardBadge />
+      </div>
+
+      <!-- Bottom caption bar -->
+      <div
+        class="flex items-center justify-between border-t border-border bg-surface/70 px-5 py-2.5 font-mono text-[10px] tracking-[0.1em] text-muted uppercase tabular-nums backdrop-blur-sm"
+      >
+        <span class="text-fg/85">[ DRAG OR FLICK PASS ]</span>
+        <span data-lanyard-readout>REST · 00.0°</span>
+      </div>
+    </div>
+  </div>
+</section>

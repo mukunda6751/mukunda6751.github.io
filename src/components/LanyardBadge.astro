@@ -1,0 +1,341 @@
+---
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { PROFILE } from "../data/profile";
+
+const publicDir = path.join(process.cwd(), "public");
+const hasAvatar = existsSync(path.join(publicDir, "assets", "avatar.webp"));
+const hasCharacter = existsSync(path.join(publicDir, "assets", "character.png"));
+
+const initials = PROFILE.name
+  .split(" ")
+  .map((part) => part[0])
+  .join("")
+  .toUpperCase();
+
+// Deterministic Swiss vector barcode strip (no external images)
+const barcodeBars = [
+  { x: 0, w: 3 },
+  { x: 5, w: 1 },
+  { x: 8, w: 2 },
+  { x: 13, w: 1 },
+  { x: 16, w: 4 },
+  { x: 22, w: 1 },
+  { x: 25, w: 2 },
+  { x: 30, w: 3 },
+  { x: 35, w: 1 },
+  { x: 39, w: 1 },
+  { x: 42, w: 3 },
+  { x: 48, w: 2 },
+  { x: 52, w: 1 },
+  { x: 55, w: 4 },
+  { x: 61, w: 1 },
+  { x: 64, w: 2 },
+  { x: 69, w: 1 },
+  { x: 72, w: 3 },
+  { x: 77, w: 2 },
+  { x: 81, w: 1 },
+  { x: 84, w: 2 },
+  { x: 89, w: 4 },
+  { x: 95, w: 1 },
+  { x: 98, w: 2 },
+  { x: 103, w: 1 },
+  { x: 106, w: 3 },
+  { x: 111, w: 2 },
+  { x: 115, w: 1 },
+  { x: 118, w: 3 },
+  { x: 124, w: 1 },
+  { x: 127, w: 2 },
+  { x: 132, w: 4 },
+  { x: 138, w: 1 },
+  { x: 141, w: 2 },
+  { x: 146, w: 3 },
+  { x: 151, w: 1 },
+  { x: 154, w: 2 },
+  { x: 159, w: 1 },
+  { x: 162, w: 3 },
+  { x: 168, w: 2 },
+  { x: 172, w: 4 },
+  { x: 178, w: 1 },
+  { x: 181, w: 2 },
+  { x: 186, w: 1 },
+  { x: 189, w: 3 },
+  { x: 194, w: 2 },
+];
+---
+
+<div
+  data-lanyard-stage
+  class="lanyard-stage relative h-[510px] w-full overflow-hidden select-none sm:h-[540px] lg:h-[575px]"
+  aria-label={`Interactive access pass badge for ${PROFILE.name}`}
+>
+  <!-- Top machined mounting bracket -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center"
+  >
+    <div
+      class="flex h-3 w-16 items-center justify-between border-x border-b border-border-strong bg-surface-elevated px-2"
+    >
+      <span class="h-1 w-1 rounded-full bg-border-strong"></span>
+      <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+      <span class="h-1 w-1 rounded-full bg-border-strong"></span>
+    </div>
+  </div>
+
+  <!-- Dynamic woven lanyard strap SVG -->
+  <svg
+    data-lanyard-strap
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
+    viewBox="0 0 420 520"
+    preserveAspectRatio="none"
+  >
+    <defs>
+      <pattern
+        id="lanyard-weave"
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(45)"
+      >
+        <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2" opacity="0.28" />
+      </pattern>
+    </defs>
+
+    <!-- Outer fabric strap shadow/border -->
+    <path
+      data-strap-path
+      d="M 210 8 L 210 74"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="16"
+      stroke-linecap="butt"
+    />
+    <!-- Inner strap fabric -->
+    <path
+      data-strap-path
+      d="M 210 8 L 210 74"
+      fill="none"
+      stroke="var(--surface-elevated)"
+      stroke-width="13"
+      stroke-linecap="butt"
+    />
+    <!-- Woven diagonal thread overlay -->
+    <path
+      data-strap-path
+      d="M 210 8 L 210 74"
+      fill="none"
+      stroke="url(#lanyard-weave)"
+      stroke-width="12"
+      stroke-linecap="butt"
+      class="text-fg"
+    />
+    <!-- Signature orange safety stitch center line -->
+    <path
+      data-strap-path
+      d="M 210 8 L 210 74"
+      fill="none"
+      stroke="#FF5500"
+      stroke-width="1.25"
+      stroke-dasharray="4 4"
+      opacity="0.9"
+    />
+  </svg>
+
+  <!-- Metallic swivel clip connecting strap to badge slot -->
+  <div
+    data-lanyard-clip
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0 left-0 z-30 flex w-6 origin-top flex-col items-center will-change-transform"
+  >
+    <div class="h-2.5 w-5 border border-border-strong bg-surface-elevated shadow-sm"></div>
+    <div class="h-3.5 w-2 border-x border-border-strong bg-muted/40"></div>
+    <div class="h-2 w-4 rounded-b-[2px] border border-border-strong bg-surface"></div>
+  </div>
+
+  <!-- Physical swinging Access Pass Card -->
+  <article
+    data-lanyard-card
+    role="img"
+    aria-label={`${PROFILE.name}, @${PROFILE.handle}, Cloud & DevOps MCA '27 access badge`}
+    class="lanyard-card group absolute top-0 left-0 z-20 w-[248px] origin-top cursor-grab border border-border-strong bg-surface will-change-transform active:cursor-grabbing sm:w-[264px]"
+  >
+    <!-- Top slot punch-hole & serial bar (mathematically centered slot) -->
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3 pt-2.5 pb-2">
+      <span class="justify-self-start font-mono text-[9px] tracking-[0.1em] text-muted uppercase whitespace-nowrap">
+        ID // MK-27
+      </span>
+      <span
+        aria-hidden="true"
+        class="justify-self-center h-2 w-10 rounded-full border border-border-strong bg-bg shadow-inner"
+      ></span>
+      <span class="justify-self-end font-mono text-[9px] tracking-[0.1em] text-accent uppercase whitespace-nowrap">
+        LVL.01
+      </span>
+    </div>
+
+    <!-- Header bar -->
+    <div class="flex items-center justify-between border-b border-border bg-surface-elevated px-3.5 py-2">
+      <div class="flex items-center gap-2">
+        <span class="h-2.5 w-1 bg-accent" aria-hidden="true"></span>
+        <span class="font-mono text-[10px] font-semibold tracking-[0.1em] text-fg uppercase">
+          CLOUD &amp; DEVOPS
+        </span>
+      </div>
+      <span class="font-mono text-[9px] tracking-[0.08em] text-muted uppercase">
+        PASS · 27
+      </span>
+    </div>
+
+    <!-- Portrait viewport with clean fallback -->
+    <div class="relative mx-3.5 mt-3.5 overflow-hidden border border-border bg-bg">
+      <div class="arch-grid-fine relative flex aspect-[4/3] w-full items-center justify-center">
+        <!-- Fallback monogram + grid pattern (always crisp, never broken) -->
+        <div
+          data-avatar-fallback
+          class="flex h-full w-full flex-col items-center justify-center gap-1.5"
+        >
+          <span
+            class="font-display text-5xl font-bold tracking-[-0.06em] text-fg/90 select-none sm:text-[54px]"
+          >
+            {initials}
+          </span>
+          <span class="font-mono text-[9px] tracking-[0.16em] text-muted uppercase">
+            SYS_NODE // 6751
+          </span>
+        </div>
+
+        {hasAvatar && (
+          <img
+            src="/assets/avatar.webp"
+            alt={PROFILE.fullName}
+            loading="eager"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover object-top grayscale contrast-110 transition-all duration-300 group-hover:grayscale-0"
+            onerror="this.remove()"
+          />
+        )}
+
+        <!-- Subtle corner reticle ticks inside portrait frame -->
+        <span aria-hidden="true" class="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-accent/75"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-border-strong"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-border-strong"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-border-strong"></span>
+
+        <!-- Portrait telemetry stamp -->
+        <div
+          class="absolute bottom-2 left-2 flex items-center gap-1.5 border border-border bg-bg/85 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.1em] text-fg uppercase backdrop-blur-sm"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+          <span>ACTIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Identity & Role -->
+    <div class="relative px-3.5 pt-3.5 pb-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="font-display text-lg leading-tight font-bold tracking-[-0.03em] text-fg">
+            {PROFILE.name}
+          </p>
+          <p class="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-muted">
+            @{PROFILE.handle}
+          </p>
+        </div>
+
+        <span class="border border-border px-1.5 py-0.5 font-mono text-[8px] tracking-[0.08em] text-muted uppercase">
+          IN · IST
+        </span>
+      </div>
+
+      <div class="mt-3 border-t border-border pt-2.5">
+        <p class="font-mono text-[10px] font-medium tracking-[0.08em] text-fg uppercase">
+          CLOUD &amp; DEVOPS · MCA '27
+        </p>
+        <p class="mt-1 font-mono text-[9px] tracking-[0.08em] text-accent uppercase">
+          AWS // LINUX // DOCKER
+        </p>
+      </div>
+
+      <!-- Optional transparent 2D cyber-HUD character / sticker slot -->
+      {hasCharacter && (
+        <img
+          src="/assets/character.png"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute -right-4 -bottom-2 z-30 h-20 w-auto object-contain drop-shadow-md"
+          onerror="this.remove()"
+        />
+      )}
+    </div>
+
+    <!-- Minimalist vector barcode strip -->
+    <div class="border-t border-border bg-surface-elevated px-3.5 py-2.5">
+      <svg
+        viewBox="0 0 198 24"
+        class="h-5 w-full text-fg/85"
+        fill="currentColor"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      >
+        {barcodeBars.map((bar) => (
+          <rect x={bar.x} y="0" width={bar.w} height="24" />
+        ))}
+      </svg>
+      <div class="mt-1 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-muted uppercase tabular-nums">
+        <span>{PROFILE.handle.toUpperCase()}</span>
+        <span>PNQ · 2027</span>
+      </div>
+    </div>
+  </article>
+</div>
+
+<style>
+  .lanyard-stage.is-dragging,
+  .lanyard-card.is-dragging {
+    cursor: grabbing;
+  }
+
+  .lanyard-card {
+    touch-action: none;
+    box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.7);
+    transition: border-color 180ms ease;
+  }
+
+  :global(:root[data-theme="light"]) .lanyard-card,
+  :global(:root.light) .lanyard-card {
+    box-shadow: 0 20px 38px -16px rgba(10, 10, 10, 0.22);
+  }
+
+  .lanyard-card:hover {
+    border-color: var(--accent);
+  }
+
+  /* Reduced-motion fallback: static centered pass with gentle hover tilt */
+  .lanyard-stage[data-reduced-motion="true"] .lanyard-card {
+    cursor: default;
+    touch-action: auto;
+    transition:
+      border-color 180ms ease,
+      rotate 220ms ease;
+  }
+
+  .lanyard-stage[data-reduced-motion="true"] .lanyard-card:hover {
+    border-color: var(--accent);
+    rotate: 1deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lanyard-card {
+      cursor: default;
+      touch-action: auto;
+    }
+  }
+</style>
+
+<script>
+  import { initLanyards } from "../scripts/lanyard";
+  initLanyards();
+</script>

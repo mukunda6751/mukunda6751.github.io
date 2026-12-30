@@ -1,0 +1,325 @@
+---
+const NAV_ITEMS = [
+  { id: "systems", label: "01_SYSTEMS" },
+  { id: "projects", label: "02_PROJECTS" },
+  { id: "writing", label: "03_WRITING" },
+  { id: "experience", label: "04_EXPERIENCE" },
+  { id: "contact", label: "05_CONTACT" },
+] as const;
+
+const MINOR_TICKS = [0, 1, 2, 3];
+---
+
+<nav
+  aria-label="Section ruler navigation"
+  data-ruler-nav
+  class="fixed inset-x-0 top-9 z-40 h-11 overflow-hidden border-b border-border bg-bg/90 backdrop-blur-md"
+>
+  <div class="relative mx-auto flex h-full max-w-[1440px] items-stretch">
+    <!-- Scrollable ruler track (zero page-level horizontal overflow on mobile) -->
+    <div
+      data-ruler-track
+      class="ruler-scroll relative flex h-full w-full snap-x snap-mandatory items-stretch overflow-x-auto overflow-y-hidden px-4 sm:px-6"
+    >
+      <div class="relative flex h-full min-w-full items-stretch justify-between gap-2 sm:gap-0">
+        <!-- Sliding orange indicator needle (top + bottom brackets, never obscuring text) -->
+        <div
+          data-ruler-needle
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 left-0 z-20 flex flex-col items-center justify-between will-change-transform"
+        >
+          <span class="flex flex-col items-center">
+            <span class="block h-1.5 w-2.5 bg-accent [clip-path:polygon(0_0,100%_0,50%_100%)]"></span>
+            <span class="block h-1.5 w-[1.5px] bg-accent"></span>
+          </span>
+          <span class="block h-3 w-[1.5px] bg-accent"></span>
+        </div>
+
+        <!-- Subtle fine architectural background ticks along bottom edge -->
+        <div
+          aria-hidden="true"
+          class="ruler-ticks-bg pointer-events-none absolute inset-x-0 bottom-0 h-2"
+        ></div>
+
+        {NAV_ITEMS.map((item, idx) => (
+          <>
+            <a
+              href={`#${item.id}`}
+              data-ruler-link={item.id}
+              aria-current={idx === 0 ? "location" : undefined}
+              class="ruler-link group relative z-10 flex shrink-0 snap-center items-center justify-center px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.09em] whitespace-nowrap uppercase transition-colors sm:flex-1 sm:px-3 sm:text-[11px]"
+            >
+              <span class="transition-colors">{item.label}</span>
+              <!-- Major vertical tick directly centered under link -->
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute bottom-0 left-1/2 h-2.5 w-px -translate-x-1/2 bg-border-strong transition-colors group-aria-[current=location]:h-3 group-aria-[current=location]:bg-accent"
+              ></span>
+            </a>
+
+            {idx < NAV_ITEMS.length - 1 && (
+              <div
+                aria-hidden="true"
+                class="hidden shrink-0 items-end justify-between gap-3 px-2 md:flex"
+              >
+                {MINOR_TICKS.map((tick) => (
+                  <span
+                    class:list={[
+                      "block w-px bg-border",
+                      tick === 1 || tick === 2 ? "h-1.5" : "h-2",
+                    ]}
+                  ></span>
+                ))}
+              </div>
+            )}
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .ruler-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .ruler-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ruler-ticks-bg {
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--border) 0,
+      var(--border) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+    opacity: 0.55;
+  }
+
+  .ruler-link {
+    color: var(--muted);
+  }
+
+  .ruler-link:hover {
+    color: var(--text);
+  }
+
+  .ruler-link[aria-current="location"] {
+    color: var(--text);
+  }
+
+  [data-ruler-needle] {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ruler-needle] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-ruler-nav]");
+  if (nav) {
+    const track = nav.querySelector<HTMLElement>("[data-ruler-track]");
+    const needle = nav.querySelector<HTMLElement>("[data-ruler-needle]");
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-ruler-link]"));
+
+    const sectionIds = links
+      .map((link) => link.dataset.rulerLink)
+      .filter((id): id is string => Boolean(id));
+
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let activeId = sectionIds[0] ?? "";
+    let manualLockUntil = 0;
+
+    const prefersReducedMotion = () =>
+      Boolean((window as Window & { __prefersReducedMotion?: boolean }).__prefersReducedMotion) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const positionNeedle = (id: string, instant = false) => {
+      if (!needle || !track) return;
+      const targetLink = links.find((l) => l.dataset.rulerLink === id);
+      if (!targetLink) return;
+
+      const inner = needle.parentElement;
+      if (!inner) return;
+
+      const innerRect = inner.getBoundingClientRect();
+      const linkRect = targetLink.getBoundingClientRect();
+      const needleHalf = needle.offsetWidth / 2 || 5;
+      const x = linkRect.left - innerRect.left + linkRect.width / 2 - needleHalf;
+
+      if (instant) {
+        needle.style.transition = "none";
+      }
+      needle.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+      if (instant) {
+        // Force style flush so subsequent updates animate normally
+        void needle.offsetWidth;
+        needle.style.transition = "";
+      }
+    };
+
+    const setActive = (id: string, { scrollTrack = true, instant = false } = {}) => {
+      if (!id) return;
+      activeId = id;
+
+      links.forEach((link) => {
+        const isCurrent = link.dataset.rulerLink === id;
+        if (isCurrent) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+      positionNeedle(id, instant);
+
+      // Keep active pill visible inside mobile horizontal track without scrolling the page
+      if (scrollTrack && track && track.scrollWidth > track.clientWidth) {
+        const activeLink = links.find((l) => l.dataset.rulerLink === id);
+        if (activeLink) {
+          const targetLeft =
+            activeLink.offsetLeft - track.clientWidth / 2 + activeLink.offsetWidth / 2;
+          track.scrollTo({
+            left: Math.max(0, targetLeft),
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+          });
+        }
+      }
+    };
+
+    // Initial needle snap
+    setActive(activeId, { scrollTrack: false, instant: true });
+    window.requestAnimationFrame(() => positionNeedle(activeId, true));
+
+    // Smooth-scroll click handling
+    links.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const targetId = link.dataset.rulerLink;
+        if (!targetId) return;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        event.preventDefault();
+        manualLockUntil = performance.now() + 700;
+        setActive(targetId, { scrollTrack: true });
+
+        targetEl.scrollIntoView({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+
+        history.replaceState(null, "", `#${targetId}`);
+      });
+    });
+
+    // IntersectionObserver tracking
+    if (sections.length > 0 && "IntersectionObserver" in window) {
+      const visibility = new Map<string, number>();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              visibility.set(entry.target.id, entry.intersectionRatio);
+            } else {
+              visibility.delete(entry.target.id);
+            }
+          });
+
+          if (performance.now() < manualLockUntil) return;
+
+          // Pick the visible section closest to the upper viewport reading band
+          let bestId = "";
+          let bestScore = -1;
+          sections.forEach((section) => {
+            const ratio = visibility.get(section.id);
+            if (ratio === undefined) return;
+            const rect = section.getBoundingClientRect();
+            const bandCenter = window.innerHeight * 0.3;
+            const distance = Math.abs(rect.top - bandCenter);
+            const score = ratio * 1000 - distance;
+            if (score > bestScore) {
+              bestScore = score;
+              bestId = section.id;
+            }
+          });
+
+          if (bestId && bestId !== activeId) {
+            setActive(bestId, { scrollTrack: true });
+          }
+        },
+        {
+          rootMargin: "-15% 0px -45% 0px",
+          threshold: [0, 0.15, 0.35, 0.6, 0.85, 1],
+        }
+      );
+
+      sections.forEach((section) => observer.observe(section));
+    }
+
+    // Scroll sync fallback so instant jumps & edge positions always stay locked
+    let scrollRaf = 0;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollRaf) return;
+        scrollRaf = window.requestAnimationFrame(() => {
+          scrollRaf = 0;
+          if (performance.now() < manualLockUntil) return;
+
+          const scrollY = window.scrollY;
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          const lastId = sectionIds[sectionIds.length - 1];
+          const firstId = sectionIds[0];
+
+          if (scrollY <= 40 && firstId) {
+            if (activeId !== firstId) setActive(firstId, { scrollTrack: true });
+            return;
+          }
+          if (maxScroll > 100 && scrollY >= maxScroll - 32 && lastId) {
+            if (activeId !== lastId) setActive(lastId, { scrollTrack: true });
+            return;
+          }
+
+          const readingLine = window.innerHeight * 0.28;
+          let closestId = activeId;
+          let closestDist = Infinity;
+          sections.forEach((section) => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= readingLine && rect.bottom >= 100) {
+              const dist = Math.abs(rect.top - readingLine);
+              if (dist < closestDist) {
+                closestDist = dist;
+                closestId = section.id;
+              }
+            }
+          });
+          if (closestId && closestId !== activeId) {
+            setActive(closestId, { scrollTrack: true });
+          }
+        });
+      },
+      { passive: true }
+    );
+
+    // Reposition needle cleanly on viewport resize
+    window.addEventListener(
+      "resize",
+      () => {
+        positionNeedle(activeId, true);
+      },
+      { passive: true }
+    );
+  }
+</script>

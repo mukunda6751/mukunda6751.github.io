@@ -1,0 +1,265 @@
+---
+import "../styles/global.css";
+import { PROFILE } from "../data/profile";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "profile" | "article";
+  noIndex?: boolean;
+}
+
+const {
+  title = `${PROFILE.name} — ${PROFILE.role}`,
+  description = PROFILE.bio,
+  image,
+  type = "profile",
+  noIndex = false,
+} = Astro.props;
+
+const siteOrigin = (Astro.site?.toString() ?? "https://mukunda6751.github.io").replace(/\/$/, "");
+const canonicalURL = new URL(Astro.url.pathname, `${siteOrigin}/`).toString();
+const ogImageURL = image ? new URL(image, `${siteOrigin}/`).toString() : undefined;
+
+const personId = `${siteOrigin}/#person`;
+const profilePageId = `${siteOrigin}/#profile-page`;
+
+const sameAs = [
+  PROFILE.links.github,
+  PROFILE.links.linkedin,
+  PROFILE.links.awsBuilder,
+].filter(Boolean);
+
+const knowsAbout = Array.from(
+  new Set([
+    ...PROFILE.skills.cloudDevOps,
+    ...PROFILE.skills.languages,
+    ...PROFILE.skills.webAI,
+  ])
+);
+
+const currentExperience = PROFILE.experience[0];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: PROFILE.fullName,
+      alternateName: [PROFILE.name, PROFILE.handle],
+      jobTitle: PROFILE.role,
+      description: PROFILE.bio,
+      url: siteOrigin,
+      sameAs,
+      homeLocation: {
+        "@type": "Place",
+        name: PROFILE.location,
+      },
+      ...(currentExperience
+        ? {
+            worksFor: {
+              "@type": "Organization",
+              name: currentExperience.org,
+            },
+          }
+        : {}),
+      alumniOf: PROFILE.education.map((edu) => ({
+        "@type": "CollegeOrUniversity",
+        name: edu.institution,
+      })),
+      hasCredential: PROFILE.credentials.map((cred) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: cred.title,
+        recognizedBy: {
+          "@type": "Organization",
+          name: cred.issuer,
+        },
+      })),
+      subjectOf: PROFILE.writing.map((entry) => ({
+        "@type": entry.type === "PAPER" ? "ScholarlyArticle" : "TechArticle",
+        headline: entry.title,
+        datePublished: entry.year,
+        url: entry.url,
+        publisher: {
+          "@type": "Organization",
+          name: entry.venue,
+        },
+      })),
+      knowsAbout,
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": profilePageId,
+      url: canonicalURL,
+      name: title,
+      description,
+      inLanguage: "en",
+      mainEntity: {
+        "@id": personId,
+      },
+      about: {
+        "@id": personId,
+      },
+      isPartOf: {
+        "@type": "WebSite",
+        name: `${PROFILE.name} — Portfolio`,
+        url: siteOrigin,
+      },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={PROFILE.fullName} />
+    <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow"} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0A0A0A" id="meta-theme-color" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={PROFILE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content="en_IN" />
+    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content={ogImageURL ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+
+    <!-- Structured Data (Person + ProfilePage) -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- No-FOUC theme & reduced-motion bootstrap -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const THEME_KEY = "portfolio-theme";
+        const DARK_COLOR = "#0A0A0A";
+        const LIGHT_COLOR = "#FAFAFA";
+
+        function readStoredTheme() {
+          try {
+            const saved = window.localStorage.getItem(THEME_KEY);
+            return saved === "light" || saved === "dark" ? saved : "dark";
+          } catch {
+            return "dark";
+          }
+        }
+
+        function applyTheme(theme, persist = false) {
+          const next = theme === "light" ? "light" : "dark";
+          root.dataset.theme = next;
+          root.classList.toggle("dark", next === "dark");
+          root.classList.toggle("light", next === "light");
+          root.style.colorScheme = next;
+
+          const metaTheme = document.getElementById("meta-theme-color");
+          if (metaTheme) {
+            metaTheme.setAttribute("content", next === "dark" ? DARK_COLOR : LIGHT_COLOR);
+          }
+
+          if (persist) {
+            try {
+              window.localStorage.setItem(THEME_KEY, next);
+            } catch {
+              // Ignore storage errors (private browsing / restricted storage)
+            }
+          }
+
+          document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(next === "light"));
+            btn.setAttribute(
+              "aria-label",
+              next === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            );
+          });
+
+          window.dispatchEvent(new CustomEvent("theme-change", { detail: { theme: next } }));
+        }
+
+        // Apply immediately before first paint to prevent FOUC
+        applyTheme(readStoredTheme(), false);
+
+        // Expose lightweight global helpers for toggle buttons / scripts
+        window.__getTheme = () => (root.dataset.theme === "light" ? "light" : "dark");
+        window.__setTheme = (theme) => applyTheme(theme, true);
+        window.__toggleTheme = () => {
+          const next = window.__getTheme() === "dark" ? "light" : "dark";
+          applyTheme(next, true);
+          return next;
+        };
+
+        // Track prefers-reduced-motion globally for CSS and animation scripts
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function applyMotionPreference(matches) {
+          root.dataset.reducedMotion = String(matches);
+          window.__prefersReducedMotion = matches;
+        }
+        applyMotionPreference(motionQuery.matches);
+        if (typeof motionQuery.addEventListener === "function") {
+          motionQuery.addEventListener("change", (event) => applyMotionPreference(event.matches));
+        } else if (typeof motionQuery.addListener === "function") {
+          motionQuery.addListener((event) => applyMotionPreference(event.matches));
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-bg text-fg antialiased selection:bg-accent selection:text-[#0A0A0A]">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <slot />
+
+    <script is:inline>
+      (() => {
+        function syncToggleButtons() {
+          const current =
+            typeof window.__getTheme === "function"
+              ? window.__getTheme()
+              : document.documentElement.dataset.theme === "light"
+                ? "light"
+                : "dark";
+
+          document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(current === "light"));
+            btn.setAttribute(
+              "aria-label",
+              current === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            );
+          });
+        }
+
+        syncToggleButtons();
+
+        document.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const toggleBtn = target.closest("[data-theme-toggle]");
+          if (!toggleBtn) return;
+          if (typeof window.__toggleTheme === "function") {
+            window.__toggleTheme();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

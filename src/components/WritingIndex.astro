@@ -1,0 +1,287 @@
+---
+import { ArrowUpRight, Award, BookOpen, GitBranch, Users } from "@lucide/astro";
+import { PROFILE } from "../data/profile";
+
+const MONTH_MAP: Record<string, string> = {
+  jan: "01",
+  feb: "02",
+  mar: "03",
+  apr: "04",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  aug: "08",
+  sep: "09",
+  oct: "10",
+  nov: "11",
+  dec: "12",
+};
+
+function formatDateCode(year: string, venue: string): string {
+  const match = venue.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i);
+  if (!match) return year;
+  const month = MONTH_MAP[match[1].toLowerCase()];
+  return month ? `${year}.${month}` : year;
+}
+
+function extractPlatform(venue: string): string {
+  return venue.split("(")[0].trim();
+}
+
+const writingRows = PROFILE.writing.map((entry) => ({
+  ...entry,
+  dateCode: formatDateCode(entry.year, entry.venue),
+  platform: extractPlatform(entry.venue),
+}));
+
+const credentialLetters = ["a", "b", "c", "d", "e", "f"];
+---
+
+<section
+  id="writing"
+  aria-labelledby="writing-heading"
+  class="scroll-mt-20 border-b border-border bg-bg"
+>
+  <div class="mx-auto max-w-[1440px] border-x border-border">
+    <!-- Section header -->
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-border px-6 py-12 sm:flex-row sm:items-end sm:px-10 lg:px-14"
+    >
+      <div>
+        <p class="telemetry-label flex items-center gap-2 text-fg/80">
+          <span class="inline-block h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+          <span>03_WRITING // ARTICLES, RESEARCH &amp; CREDENTIALS</span>
+        </p>
+        <h2
+          id="writing-heading"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-fg sm:text-4xl"
+        >
+          Published Writing &amp; Research
+        </h2>
+      </div>
+      <p class="telemetry-label shrink-0">
+        {String(writingRows.length).padStart(2, "0")} INDEXED · {PROFILE.credentials.length} CREDENTIALS
+      </p>
+    </div>
+
+    <!-- Block 1: Single-line chronological writing & research archive -->
+    <div class="border-b border-border" data-reveal>
+      <div
+        class="flex items-center justify-between border-b border-border bg-surface/50 px-6 py-2.5 font-mono text-[10px] tracking-[0.1em] text-muted uppercase sm:px-10 lg:px-14"
+      >
+        <span class="flex items-center gap-2">
+          <BookOpen class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          <span>ARCHIVE // PAPERS &amp; TECHNICAL POSTS</span>
+        </span>
+        <span class="hidden sm:inline">DATE · TITLE · VENUE</span>
+      </div>
+
+      <ul class="divide-y divide-border">
+        {writingRows.map((entry) => (
+          <li>
+            <a
+              href={entry.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group relative grid grid-cols-1 items-center gap-3 px-6 py-5 transition-colors hover:bg-surface sm:px-10 md:grid-cols-12 md:gap-4 lg:px-14"
+            >
+              <!-- Accent left indicator bar on hover -->
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-0 left-0 w-[2px] origin-top scale-y-0 bg-accent transition-transform duration-200 group-hover:scale-y-100"
+              ></span>
+
+              <!-- YYYY.MM -->
+              <span class="font-mono text-xs tracking-[0.06em] text-muted tabular-nums md:col-span-2">
+                {entry.dateCode}
+              </span>
+
+              <!-- Title -->
+              <div class="md:col-span-6">
+                <p class="font-display text-base font-semibold tracking-[-0.02em] text-fg transition-colors group-hover:text-fg sm:text-lg">
+                  {entry.title}
+                </p>
+              </div>
+
+              <!-- Category tag -->
+              <div class="flex flex-wrap items-center gap-2 md:col-span-2">
+                <span class="border border-border bg-bg px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-muted uppercase">
+                  {entry.type}
+                </span>
+              </div>
+
+              <!-- Platform link -->
+              <div class="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.04em] text-fg/85 transition-colors group-hover:text-accent md:col-span-2 md:justify-end">
+                <span class="truncate">{entry.platform}</span>
+                <ArrowUpRight
+                  class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Block 2: Indexed Credentials + Live GitHub Telemetry Strip -->
+    <div class="grid grid-cols-1 lg:grid-cols-12" data-reveal>
+      <!-- Left: Indexed credentials (a.), (b.), (c.) -->
+      <div class="border-b border-border lg:col-span-8 lg:border-r lg:border-b-0">
+        <div
+          class="flex items-center justify-between border-b border-border bg-surface/50 px-6 py-2.5 font-mono text-[10px] tracking-[0.1em] text-muted uppercase sm:px-10 lg:px-14"
+        >
+          <span class="flex items-center gap-2">
+            <Award class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span>CREDENTIALS // CERTIFICATIONS &amp; BADGES</span>
+          </span>
+          <span class="hidden sm:inline">INDEXED</span>
+        </div>
+
+        <ul class="divide-y divide-border">
+          {PROFILE.credentials.map((cred, idx) => {
+            const letter = credentialLetters[idx] ?? String(idx + 1);
+            const inProgress = cred.date.toUpperCase().includes("PROGRESS");
+            return (
+              <li class="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14">
+                <div class="flex items-baseline gap-3">
+                  <span class="shrink-0 font-mono text-xs text-accent">({letter}.)</span>
+                  <div>
+                    <p class="text-sm font-medium text-fg">{cred.title}</p>
+                    <p class="font-mono text-[10px] tracking-[0.06em] text-muted uppercase">
+                      {cred.issuer}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  class:list={[
+                    "inline-flex w-fit shrink-0 items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase tabular-nums",
+                    inProgress
+                      ? "border-accent/40 bg-accent-soft text-accent"
+                      : "border-border bg-surface text-muted",
+                  ]}
+                >
+                  {inProgress && (
+                    <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  )}
+                  <span>{cred.date}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <!-- Right: Live GitHub Telemetry Readout -->
+      <div
+        data-github-card
+        data-github-user={PROFILE.handle}
+        class="arch-grid-fine flex flex-col justify-between bg-surface/40 p-6 sm:p-10 lg:col-span-4 lg:p-8"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+              TELEMETRY // GITHUB
+            </span>
+            <span
+              data-gh-status
+              class="inline-flex items-center gap-1.5 border border-border bg-bg px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-muted uppercase"
+            >
+              <span data-gh-dot class="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true"></span>
+              <span data-gh-status-text>STATIC</span>
+            </span>
+          </div>
+
+          <p class="mt-4 font-display text-xl font-bold tracking-[-0.02em] text-fg">
+            @{PROFILE.handle}
+          </p>
+          <p class="mt-1 font-mono text-[10px] tracking-[0.06em] text-muted uppercase">
+            {PROFILE.role}
+          </p>
+        </div>
+
+        <div class="my-6 grid grid-cols-2 gap-px border border-border bg-border">
+          <div class="bg-bg p-4">
+            <div class="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] text-muted uppercase">
+              <GitBranch class="h-3 w-3 text-accent" aria-hidden="true" />
+              <span>Repos</span>
+            </div>
+            <p
+              data-gh-repos
+              class="mt-2 font-display text-2xl font-bold text-fg tabular-nums"
+            >
+              {String(PROFILE.projects.length).padStart(2, "0")}+
+            </p>
+          </div>
+
+          <div class="bg-bg p-4">
+            <div class="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] text-muted uppercase">
+              <Users class="h-3 w-3 text-accent" aria-hidden="true" />
+              <span>Followers</span>
+            </div>
+            <p
+              data-gh-followers
+              class="mt-2 font-display text-2xl font-bold text-fg tabular-nums"
+            >
+              —
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={PROFILE.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-between border border-border-strong bg-bg px-4 py-2.5 font-mono text-[11px] tracking-[0.06em] text-fg uppercase transition-colors hover:border-accent hover:text-accent"
+        >
+          <span>Inspect Profile</span>
+          <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const card = document.querySelector<HTMLElement>("[data-github-card]");
+  if (card) {
+    const user = card.dataset.githubUser;
+    const reposEl = card.querySelector<HTMLElement>("[data-gh-repos]");
+    const followersEl = card.querySelector<HTMLElement>("[data-gh-followers]");
+    const statusText = card.querySelector<HTMLElement>("[data-gh-status-text]");
+    const dot = card.querySelector<HTMLElement>("[data-gh-dot]");
+
+    if (user && reposEl && followersEl && statusText && dot) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+      fetch(`https://api.github.com/users/${encodeURIComponent(user)}`, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: controller.signal,
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data: { public_repos?: number; followers?: number }) => {
+          if (typeof data.public_repos === "number") {
+            reposEl.textContent = String(data.public_repos).padStart(2, "0");
+          }
+          if (typeof data.followers === "number") {
+            followersEl.textContent = String(data.followers).padStart(2, "0");
+          }
+          statusText.textContent = "LIVE";
+          dot.classList.remove("bg-muted");
+          dot.classList.add("bg-accent");
+        })
+        .catch(() => {
+          // Offline or rate-limited: keep clean static fallback with zero console noise
+          statusText.textContent = "CACHED";
+        })
+        .finally(() => {
+          window.clearTimeout(timeoutId);
+        });
+    }
+  }
+</script>

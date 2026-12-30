@@ -1,0 +1,187 @@
+---
+import { ArrowRight, ArrowUpRight, FolderGit2 } from "@lucide/astro";
+import { PROFILE } from "../data/profile";
+import ProjectDrawer from "./ProjectDrawer.astro";
+
+const projects = PROFILE.projects.map((project, idx) => ({
+  ...project,
+  index: String(idx + 1).padStart(2, "0"),
+}));
+---
+
+<section
+  id="projects"
+  aria-labelledby="projects-heading"
+  class="scroll-mt-20 border-b border-border bg-bg"
+>
+  <div class="mx-auto max-w-[1440px] border-x border-border">
+    <!-- Section header -->
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-border px-6 py-12 sm:flex-row sm:items-end sm:px-10 lg:px-14"
+    >
+      <div>
+        <p class="telemetry-label flex items-center gap-2 text-fg/80">
+          <span class="inline-block h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+          <span>02_PROJECTS // FEATURED SYSTEMS</span>
+        </p>
+        <h2
+          id="projects-heading"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-fg sm:text-4xl"
+        >
+          Engineered Builds &amp; Architecture
+        </h2>
+      </div>
+      <p class="telemetry-label shrink-0">
+        {String(projects.length).padStart(2, "0")} CASE STUDIES · CLICK TO INSPECT
+      </p>
+    </div>
+
+    <!-- Responsive 2-column architectural grid with rotating border-beam cards -->
+    <div class="grid grid-cols-1 gap-px bg-border md:grid-cols-2">
+      {projects.map((project) => (
+        <article class="beam-card group relative bg-bg p-px" data-reveal>
+          <!-- Pure CSS rotating conic-gradient perimeter beam -->
+          <span class="beam-ring pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true"></span>
+
+          <button
+            type="button"
+            data-drawer-open={project.id}
+            aria-label={`Inspect architecture for ${project.title}`}
+            class="relative z-10 flex h-full w-full cursor-pointer flex-col justify-between gap-8 bg-surface p-6 text-left transition-colors hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:p-8"
+          >
+            <!-- Top meta strip -->
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-mono text-[11px] font-semibold tracking-[0.12em] text-accent tabular-nums">
+                  {project.index}
+                </span>
+                <span class="border border-border bg-bg px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-muted uppercase tabular-nums">
+                  {project.year} · SHIPPED
+                </span>
+              </div>
+
+              <h3 class="mt-5 font-display text-2xl font-bold tracking-[-0.03em] text-fg transition-colors group-hover:text-fg sm:text-[1.75rem]">
+                {project.title}
+              </h3>
+
+              <p class="mt-1 font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+                {project.category}
+              </p>
+
+              <p class="mt-4 text-sm leading-relaxed text-muted sm:text-[15px]">
+                {project.impact}
+              </p>
+            </div>
+
+            <!-- Bottom stack tags & inspect trigger -->
+            <div class="flex flex-col gap-5 border-t border-border pt-5">
+              <div class="flex flex-wrap gap-1.5">
+                {project.stack.map((tech) => (
+                  <span class="border border-border bg-bg px-2 py-0.5 font-mono text-[10px] text-fg/80 uppercase">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div class="flex items-center justify-between font-mono text-xs tracking-[0.06em] uppercase">
+                <span class="inline-flex items-center gap-2 text-fg transition-colors group-hover:text-accent">
+                  <span>Inspect Architecture</span>
+                  <ArrowRight
+                    class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span class="text-[10px] text-muted">DRAWER</span>
+              </div>
+            </div>
+          </button>
+        </article>
+      ))}
+
+      <!-- Balancing 4th cell in 2x2 architectural grid: GitHub repository archive -->
+      <a
+        href={PROFILE.links.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-reveal
+        class="arch-grid-fine group flex min-h-[260px] flex-col justify-between bg-bg/70 p-6 transition-colors hover:bg-surface sm:p-8"
+      >
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] font-semibold tracking-[0.12em] text-muted tabular-nums">
+            04
+          </span>
+          <FolderGit2 class="h-4 w-4 text-muted transition-colors group-hover:text-accent" aria-hidden="true" />
+        </div>
+
+        <div class="my-6">
+          <h3 class="font-display text-2xl font-bold tracking-[-0.03em] text-fg">
+            Full Source Archive
+          </h3>
+          <p class="mt-2 max-w-sm text-sm text-muted">
+            Explore Cloud &amp; DevOps labs, automation scripts, and additional repositories on GitHub.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-border pt-5 font-mono text-xs tracking-[0.06em] text-fg uppercase transition-colors group-hover:text-accent">
+          <span>github.com/{PROFILE.handle}</span>
+          <ArrowUpRight
+            class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<ProjectDrawer />
+
+<style>
+  @property --beam-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @keyframes border-beam-spin {
+    to {
+      --beam-angle: 360deg;
+    }
+  }
+
+  .beam-ring {
+    opacity: 0;
+    transition: opacity 260ms ease;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0deg,
+      transparent 230deg,
+      color-mix(in srgb, #ff5500 35%, transparent) 285deg,
+      #ff5500 335deg,
+      transparent 360deg
+    );
+  }
+
+  .beam-card:hover .beam-ring,
+  .beam-card:focus-within .beam-ring {
+    opacity: 1;
+    animation: border-beam-spin 3.2s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .beam-ring {
+      background: #ff5500;
+      animation: none !important;
+    }
+
+    .beam-card:hover .beam-ring,
+    .beam-card:focus-within .beam-ring {
+      animation: none !important;
+    }
+  }
+
+  :global(html[data-reduced-motion="true"]) .beam-ring {
+    background: #ff5500;
+    animation: none !important;
+  }
+</style>

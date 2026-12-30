@@ -1,0 +1,239 @@
+---
+import { ArrowUpRight, Check, Copy, Download, Mail, MapPin } from "@lucide/astro";
+import { PROFILE } from "../data/profile";
+
+// Optional email field support: add `email: "you@domain.com"` inside PROFILE.links when ready
+const configuredEmail =
+  "email" in PROFILE.links && typeof PROFILE.links.email === "string" && PROFILE.links.email.trim()
+    ? PROFILE.links.email.trim()
+    : undefined;
+
+const copyTarget = configuredEmail ?? PROFILE.links.linkedin;
+const copyLabel = configuredEmail ? "Copy Email" : "Copy LinkedIn URL";
+const copyDisplay = configuredEmail ?? PROFILE.links.linkedin.replace(/^https?:\/\/(www\.)?/, "");
+
+const socialLinks = [
+  { label: "GitHub", href: PROFILE.links.github },
+  { label: "LinkedIn", href: PROFILE.links.linkedin },
+  { label: "AWS Builder Center", href: PROFILE.links.awsBuilder },
+];
+---
+
+<footer
+  id="contact"
+  aria-labelledby="contact-heading"
+  class="scroll-mt-20 bg-bg"
+>
+  <div class="mx-auto max-w-[1440px] border-x border-border">
+    <!-- Section header -->
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-border px-6 py-12 sm:flex-row sm:items-end sm:px-10 lg:px-14"
+    >
+      <div>
+        <p class="telemetry-label flex items-center gap-2 text-fg/80">
+          <span class="inline-block h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+          <span>05_CONTACT // DISPATCH</span>
+        </p>
+        <h2
+          id="contact-heading"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-fg sm:text-4xl"
+        >
+          Let's Build Resilient Systems
+        </h2>
+      </div>
+      <p class="telemetry-label shrink-0">{PROFILE.location} · {PROFILE.timezone}</p>
+    </div>
+
+    <!-- 4-column architectural contact info grid -->
+    <div class="grid grid-cols-1 gap-px border-b border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Column 1: Availability & Location -->
+      <div class="flex flex-col justify-between gap-6 bg-surface p-6 sm:p-7">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+            01 // STATUS
+          </p>
+          <p class="mt-3 flex items-center gap-2 font-mono text-xs font-medium text-fg uppercase">
+            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-accent"></span>
+            </span>
+            <span>{PROFILE.status}</span>
+          </p>
+        </div>
+
+        <p class="flex items-center gap-1.5 font-mono text-[11px] text-muted">
+          <MapPin class="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <span>{PROFILE.location} · {PROFILE.timezone}</span>
+        </p>
+      </div>
+
+      <!-- Column 2: One-click Copy Email / Dispatch -->
+      <div class="flex flex-col justify-between gap-5 bg-surface p-6 sm:p-7">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+            02 // DIRECT
+          </p>
+          <p class="mt-3 break-all font-mono text-xs text-fg/90">{copyDisplay}</p>
+          {!configuredEmail && (
+            <p class="mt-1.5 font-mono text-[9px] tracking-[0.04em] text-muted uppercase">
+              Add links.email in profile.ts for mailto
+            </p>
+          )}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-copy-btn
+            data-copy-value={copyTarget}
+            class="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-border-strong bg-bg px-3 font-mono text-[11px] tracking-[0.06em] text-fg uppercase transition-colors hover:border-accent hover:text-accent"
+          >
+            <Copy data-copy-icon class="h-3.5 w-3.5" aria-hidden="true" />
+            <Check data-copied-icon class="hidden h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span data-copy-label>{copyLabel}</span>
+          </button>
+
+          {configuredEmail && (
+            <a
+              href={`mailto:${configuredEmail}`}
+              aria-label={`Send email to ${configuredEmail}`}
+              class="inline-flex h-9 w-9 items-center justify-center border border-border bg-bg text-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              <Mail class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Column 3: Social & Engineering Profiles -->
+      <div class="flex flex-col justify-between gap-5 bg-surface p-6 sm:p-7">
+        <p class="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+          03 // PROFILES
+        </p>
+
+        <ul class="space-y-2.5">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group inline-flex items-center gap-1.5 font-mono text-xs text-fg/85 transition-colors hover:text-accent"
+              >
+                <span>{link.label}</span>
+                <ArrowUpRight
+                  class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Column 4: Resume Download -->
+      <div class="flex flex-col justify-between gap-5 bg-surface p-6 sm:p-7">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">
+            04 // RESUME
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            Full CV covering AWS, DevOps labs, UrbanLLM research, and academic credentials.
+          </p>
+        </div>
+
+        <a
+          href={PROFILE.links.resume}
+          download
+          class="inline-flex h-10 w-fit items-center gap-2 bg-accent px-4 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#0A0A0A] uppercase transition-opacity hover:opacity-90"
+        >
+          <Download class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Download Resume</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 1-line colophon -->
+    <div
+      class="flex flex-col items-start justify-between gap-2 border-b border-border px-6 py-4 font-mono text-[10px] tracking-[0.08em] text-muted uppercase sm:flex-row sm:items-center sm:px-10 lg:px-14"
+    >
+      <span>Built with Astro 7 · Tailwind v4 · Static HTML · Zero-bloat telemetry</span>
+      <span>© 2027 {PROFILE.name}</span>
+    </div>
+
+    <!-- Oversized edge-to-edge architectural display wordmark (zero horizontal overflow) -->
+    <div class="overflow-hidden px-3 pt-4 pb-2 sm:px-6 sm:pt-6" aria-hidden="true">
+      <p
+        class="footer-wordmark select-none text-center font-display leading-[0.84] font-bold tracking-[-0.055em] text-fg uppercase whitespace-nowrap"
+      >
+        {PROFILE.name}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-wordmark {
+    font-size: clamp(2.15rem, 10.6vw, 10.5rem);
+    opacity: 0.92;
+  }
+</style>
+
+<script>
+  const copyButtons = document.querySelectorAll<HTMLButtonElement>("[data-copy-btn]");
+
+  copyButtons.forEach((btn) => {
+    const labelEl = btn.querySelector<HTMLElement>("[data-copy-label]");
+    const copyIcon = btn.querySelector<SVGElement>("[data-copy-icon]");
+    const copiedIcon = btn.querySelector<SVGElement>("[data-copied-icon]");
+    const originalLabel = labelEl?.textContent ?? "Copy";
+    let resetTimer = 0;
+
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copyValue;
+      if (!value) return;
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        // Fallback textarea copy for non-secure local preview contexts
+        const textarea = document.createElement("textarea");
+        textarea.value = value;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        textarea.remove();
+      }
+
+      if (labelEl) {
+        labelEl.textContent = copied ? "Copied" : "Copy Failed";
+      }
+      if (copied) {
+        copyIcon?.classList.add("hidden");
+        copiedIcon?.classList.remove("hidden");
+      }
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        if (labelEl) labelEl.textContent = originalLabel;
+        copyIcon?.classList.remove("hidden");
+        copiedIcon?.classList.add("hidden");
+      }, 2000);
+    });
+  });
+</script>

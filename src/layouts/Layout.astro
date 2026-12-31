@@ -11,7 +11,7 @@ interface Props {
 }
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.role}`,
+  title = `${PROFILE.name} — ${PROFILE.role} | Portfolio`,
   description = PROFILE.bio,
   image,
   type = "profile",
@@ -19,10 +19,12 @@ const {
 } = Astro.props;
 
 const siteOrigin = (Astro.site?.toString() ?? "https://mukunda6751.github.io").replace(/\/$/, "");
-const canonicalURL = new URL(Astro.url.pathname, `${siteOrigin}/`).toString();
-const ogImageURL = image ? new URL(image, `${siteOrigin}/`).toString() : undefined;
+const siteURL = `${siteOrigin}/`;
+const canonicalURL = new URL(Astro.url.pathname, siteURL).toString();
+const ogImageURL = image ? new URL(image, siteURL).toString() : undefined;
 
 const personId = `${siteOrigin}/#person`;
+const websiteId = `${siteOrigin}/#website`;
 const profilePageId = `${siteOrigin}/#profile-page`;
 
 const sameAs = [
@@ -45,13 +47,29 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: siteURL,
+      name: PROFILE.name,
+      alternateName: [
+        `${PROFILE.name} Portfolio`,
+        PROFILE.fullName,
+        PROFILE.handle,
+      ],
+      description,
+      inLanguage: "en",
+      publisher: {
+        "@id": personId,
+      },
+    },
+    {
       "@type": "Person",
       "@id": personId,
       name: PROFILE.fullName,
-      alternateName: [PROFILE.name, PROFILE.handle],
+      alternateName: [PROFILE.name, `${PROFILE.name} Portfolio`, PROFILE.handle],
       jobTitle: PROFILE.role,
       description: PROFILE.bio,
-      url: siteOrigin,
+      url: siteURL,
       sameAs,
       homeLocation: {
         "@type": "Place",
@@ -103,9 +121,7 @@ const jsonLd = {
         "@id": personId,
       },
       isPartOf: {
-        "@type": "WebSite",
-        name: `${PROFILE.name} — Portfolio`,
-        url: siteOrigin,
+        "@id": websiteId,
       },
     },
   ],
@@ -120,6 +136,7 @@ const jsonLd = {
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
+    <meta name="application-name" content={PROFILE.name} />
     <meta name="description" content={description} />
     <meta name="author" content={PROFILE.fullName} />
     <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow"} />
@@ -146,7 +163,7 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
 
-    <!-- Structured Data (Person + ProfilePage) -->
+    <!-- Structured Data (WebSite + Person + ProfilePage) -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <!-- No-FOUC theme & reduced-motion bootstrap -->
